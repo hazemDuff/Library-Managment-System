@@ -1,0 +1,12 @@
+CREATE DATABASE IF NOT EXISTS library_db CHARACTER SET utf8mb4;
+USE library_db;
+
+CREATE TABLE users (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  full_name     VARCHAR(100) NOT NULL,
+  email         VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role          ENUM('user','admin') NOT NULL DEFAULT 'user',
+  is_blocked    BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;

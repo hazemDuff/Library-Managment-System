@@ -1,4 +1,4 @@
-const app = require('./app');
+const { app } = require('./index.js');
 
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = process.env.PORT || 3000;

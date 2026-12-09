@@ -6,6 +6,7 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const bookRouter = require('./routes/bookRoutes.js');
+const authRouter = require('./routes/authRoutes.js');
 
 const app = express();
 
@@ -14,6 +15,13 @@ const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
   message: { status: 'fail', message: 'Too many requests, please try again later.' },
+});
+
+// Stricter limit for register and login: stops password guessing
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  message: { status: 'fail', message: 'Too many attempts, please try again later.' },
 });
 
 app.use(express.json());
@@ -29,6 +37,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/books', bookRouter);
+app.use('/auth', authLimiter, authRouter);
 
 app.use((req, res) => {
   res.status(404).json({ status: 'fail', message: 'Route not found.' });

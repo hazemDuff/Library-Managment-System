@@ -27,4 +27,33 @@ function validatePassword(password) {
   return errors;
 }
 
-module.exports = { validatePassword };
+// Remove spaces around text. Returns '' if it is not text
+function cleanText(value) {
+  if (typeof value !== 'string') {
+    return '';
+  }
+  return value.trim();
+}
+
+// Emails are also made lowercase so Ali@x.com and ali@x.com are the same account
+function cleanEmail(value) {
+  return cleanText(value).toLowerCase();
+}
+
+function validateEmail(email) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!email || !emailRegex.test(email) || email.length > 255) {
+    return ['Please enter a valid email.'];
+  }
+  return [];
+}
+
+function validateFullName(fullName) {
+  if (fullName.length < 2 || fullName.length > 100) {
+    return ['Name must be between 2 and 100 characters.'];
+  }
+  return [];
+}
+
+module.exports = { validatePassword, cleanText, cleanEmail, validateEmail, validateFullName };

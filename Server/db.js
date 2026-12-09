@@ -11,6 +11,7 @@ const db = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   timezone: 'Z',
+    allowPublicKeyRetrieval: true,
 });
 
 const createUserTable = `

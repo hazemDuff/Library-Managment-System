@@ -1,15 +1,34 @@
 const express = require('express');
+const cookieParser = require('cookie-parser');
+const cors = require('cors');
+const rateLimit = require('express-rate-limit');
 const dotenv = require('dotenv');
 dotenv.config();
 
+const bookRouter = require('./routes/bookRoutes.js');
+
 const app = express();
 
+// Each IP can make 100 requests every 15 minutes
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  message: { status: 'fail', message: 'Too many requests, please try again later.' },
+});
+
 app.use(express.json());
+app.use(cors({
+  origin: ['http://127.0.0.1:5500', 'http://localhost:5500'],
+  credentials: true,
+}));
+app.use(cookieParser());
+app.use(limiter);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
 
+app.use('/books', bookRouter);
 
 app.use((req, res) => {
   res.status(404).json({ status: 'fail', message: 'Route not found.' });

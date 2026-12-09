@@ -8,8 +8,8 @@ function validatePassword(password) {
   if (password.length < 10) {
     errors.push('Password must be at least 10 characters long.');
   }
-  if (password.length > 128) {
-    errors.push('Password must be at most 128 characters long.');
+  if (Buffer.byteLength(password, 'utf8') > 72) {
+    errors.push('Password must be at most 72 bytes long.');
   }
   if (!/[a-z]/.test(password)) {
     errors.push('Password must contain a lowercase letter.');

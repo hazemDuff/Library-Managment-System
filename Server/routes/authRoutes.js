@@ -1,12 +1,17 @@
 const express = require('express');
-const { registerUser, loginUser } = require('../controllers/authController.js');
+const {
+  registerUser,
+  loginUser,
+  logoutUser,
+  getMe
+} = require('../controllers/authController.js');
+const { verifyUser } = require('../middlewares/authMiddlewares.js');
 
 const authRouter = express.Router();
 
-// Create a new account
 authRouter.post('/register', registerUser);
-
-// Log in
 authRouter.post('/login', loginUser);
+authRouter.post('/logout', logoutUser);
+authRouter.get('/me', verifyUser, getMe);
 
 module.exports = authRouter;

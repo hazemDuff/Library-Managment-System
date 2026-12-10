@@ -43,4 +43,13 @@ app.use((req, res) => {
   res.status(404).json({ status: 'fail', message: 'Route not found.' });
 });
 
+// Catches errors such as invalid JSON, and replies without any internal details
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ status: 'fail', message: 'Invalid JSON in request body.' });
+  }
+
+  return res.status(500).json({ status: 'fail', message: 'Something went wrong.' });
+});
+
 module.exports = { app };

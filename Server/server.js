@@ -4,6 +4,7 @@ const {
   createUserTable,
   createBookTable,
   createBorrowRequestTable,
+  createSessionTable,
 } = require('./db.js');
 const dotenv = require('dotenv');
 dotenv.config();
@@ -16,6 +17,7 @@ async function startServer() {
     await db.query(createUserTable);
     await db.query(createBookTable);
     await db.query(createBorrowRequestTable);
+    await db.query(createSessionTable);
 
     app.listen(PORT, HOST, () => {
       console.log(`Server is running at http://${HOST}:${PORT}`);

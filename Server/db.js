@@ -54,10 +54,22 @@ CREATE TABLE IF NOT EXISTS borrow_requests (
   CONSTRAINT fk_requests_admin FOREIGN KEY (decided_by) REFERENCES users(id)
 ) ENGINE=InnoDB`;
 
+
+const createSessionTable = `
+CREATE TABLE IF NOT EXISTS sessions (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  session_hash CHAR(64) NOT NULL UNIQUE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB`;
+
 module.exports = {
   db,
   createUserTable,
   createBookTable,
   createBorrowRequestTable,
+  createSessionTable
 };
 

@@ -35,4 +35,12 @@ async function deleteSession(sessionId) {
   );
 }
 
-module.exports = { createSession, findValidSession, deleteSession };
+// Delete every session of one user (used after a password change)
+async function deleteUserSessions(userId) {
+  await db.execute(
+    'DELETE FROM sessions WHERE user_id = ?',
+    [userId]
+  );
+}
+
+module.exports = { createSession, findValidSession, deleteSession, deleteUserSessions };

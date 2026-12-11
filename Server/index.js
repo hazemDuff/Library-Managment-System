@@ -4,6 +4,7 @@ const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const dotenv = require('dotenv');
 const { logEvent } = require('./utils/logger.js');
+const userRouter = require('./routes/userRoutes.js');
 dotenv.config();
 
 const bookRouter = require('./routes/bookRoutes.js');
@@ -50,6 +51,7 @@ app.use('/books', bookRouter);
 app.use('/auth', authLimiter, authRouter);
 app.use('/borrow', borrowRouter);
 app.use('/admin', adminRouter);
+app.use('/users', userRouter);
 app.use((req, res) => {
   res.status(404).json({ status: 'fail', message: 'Route not found.' });
 });

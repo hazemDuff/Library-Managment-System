@@ -45,4 +45,30 @@ async function setUserBlocked(id, blocked) {
   );
 }
 
-module.exports = { findUserByEmail, createUser, getAllUsers, findUserById, setUserBlocked };
+// Only the id and the hash: used to check the current password
+async function findUserWithHash(id) {
+  const [rows] = await db.execute(
+    'SELECT id, password_hash FROM users WHERE id = ?',
+    [id]
+  );
+  return rows[0];
+}
+
+async function updateFullName(id, fullName) {
+  await db.execute(
+    'UPDATE users SET full_name = ? WHERE id = ?',
+    [fullName, id]
+  );
+}
+
+async function updatePasswordHash(id, passwordHash) {
+  await db.execute(
+    'UPDATE users SET password_hash = ? WHERE id = ?',
+    [passwordHash, id]
+  );
+}
+
+module.exports = {
+  findUserByEmail, createUser, getAllUsers, findUserById, setUserBlocked,
+  findUserWithHash, updateFullName, updatePasswordHash
+};

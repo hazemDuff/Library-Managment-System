@@ -20,4 +20,29 @@ async function createUser(fullName, email, passwordHash) {
   return result.insertId;
 }
 
-module.exports = { findUserByEmail, createUser };
+// All users for the admin list: never includes the password hash
+async function getAllUsers() {
+  const [rows] = await db.execute(
+    'SELECT id, full_name, email, role, is_blocked, created_at FROM users ORDER BY created_at DESC'
+  );
+  return rows;
+}
+
+// One user's id, role and blocked flag
+async function findUserById(id) {
+  const [rows] = await db.execute(
+    'SELECT id, role, is_blocked FROM users WHERE id = ?',
+    [id]
+  );
+  return rows[0];
+}
+
+// Block or unblock a user
+async function setUserBlocked(id, blocked) {
+  await db.execute(
+    'UPDATE users SET is_blocked = ? WHERE id = ?',
+    [blocked ? 1 : 0, id]
+  );
+}
+
+module.exports = { findUserByEmail, createUser, getAllUsers, findUserById, setUserBlocked };

@@ -62,4 +62,24 @@ async function deleteBook(id) {
   return result.affectedRows;
 }
 
-module.exports = { getAllBooks, getBookById, createBook, updateBook, deleteBook };
+// Take one copy: only works while at least one copy is available
+async function takeCopy(connection, bookId) {
+  const [result] = await connection.execute(
+    'UPDATE books SET available_copies = available_copies - 1 WHERE id = ? AND available_copies > 0',
+    [bookId]
+  );
+  return result.affectedRows;
+}
+
+// Put one copy back: never goes above the total
+async function giveCopyBack(connection, bookId) {
+  await connection.execute(
+    'UPDATE books SET available_copies = available_copies + 1 WHERE id = ? AND available_copies < total_copies',
+    [bookId]
+  );
+}
+
+module.exports = {
+  getAllBooks, getBookById, createBook, updateBook, deleteBook,
+  takeCopy, giveCopyBack
+};

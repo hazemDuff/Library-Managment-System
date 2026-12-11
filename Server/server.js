@@ -7,6 +7,7 @@ const {
   createSessionTable,
 } = require('./db.js');
 const dotenv = require('dotenv');
+const { attachWebSocket } = require('./utils/websocket.js');
 dotenv.config();
 
 const PORT = process.env.PORT || 3000;
@@ -19,9 +20,11 @@ async function startServer() {
     await db.query(createBorrowRequestTable);
     await db.query(createSessionTable);
 
-    app.listen(PORT, HOST, () => {
+     const server = app.listen(PORT, HOST, () => {
       console.log(`Server is running at http://${HOST}:${PORT}`);
     });
+
+    attachWebSocket(server);
   } catch (error) {
     console.error('Error starting the server:', error);
     await db.end();

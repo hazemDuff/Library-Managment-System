@@ -56,4 +56,26 @@ function validateFullName(fullName) {
   return [];
 }
 
-module.exports = { validatePassword, cleanText, cleanEmail, validateEmail, validateFullName };
+function validateBook(book) {
+  const errors = [];
+
+  if (book.title.length < 1 || book.title.length > 100) {
+    errors.push('Title must be 1 to 100 characters.');
+  }
+  if (book.author.length < 1 || book.author.length > 100) {
+    errors.push('Author must be 1 to 100 characters.');
+  }
+  if (book.category.length < 1 || book.category.length > 50) {
+    errors.push('Category must be 1 to 50 characters.');
+  }
+  if (book.description.length > 1000) {
+    errors.push('Description must be at most 1000 characters.');
+  }
+  if (!Number.isSafeInteger(book.totalCopies) || book.totalCopies < 1 || book.totalCopies > 1000) {
+    errors.push('Total copies must be a whole number from 1 to 1000.');
+  }
+
+  return errors;
+}
+
+module.exports = { validatePassword, cleanText, cleanEmail, validateEmail, validateFullName, validateBook };

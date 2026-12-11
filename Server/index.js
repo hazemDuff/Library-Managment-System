@@ -7,6 +7,8 @@ dotenv.config();
 
 const bookRouter = require('./routes/bookRoutes.js');
 const authRouter = require('./routes/authRoutes.js');
+const borrowRouter = require('./routes/borrowRoutes.js');
+
 
 const app = express();
 
@@ -38,7 +40,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/books', bookRouter);
 app.use('/auth', authLimiter, authRouter);
-
+app.use('/borrow', borrowRouter);
 app.use((req, res) => {
   res.status(404).json({ status: 'fail', message: 'Route not found.' });
 });

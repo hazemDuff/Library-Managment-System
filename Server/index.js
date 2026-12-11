@@ -24,7 +24,7 @@ const rateLimitHandler = (message) => (req, res, next, options) => {
 // Each IP can make 100 requests every 15 minutes
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 100,
+  limit: 300,
   handler: rateLimitHandler('Too many requests, please try again later.'),
 });
 
@@ -48,7 +48,9 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/books', bookRouter);
-app.use('/auth', authLimiter, authRouter);
+app.use('/auth/login', authLimiter);
+app.use('/auth/register', authLimiter);
+app.use('/auth', authRouter);
 app.use('/borrow', borrowRouter);
 app.use('/admin', adminRouter);
 app.use('/users', userRouter);

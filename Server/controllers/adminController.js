@@ -3,6 +3,7 @@ const { cleanText, validateBook } = require('../utils/validators.js');
 const { listRequests, listOverdue, approveRequest, rejectRequest, returnRequest } = require('../services/borrowService.js');
 const { getAllUsers, findUserById, setUserBlocked } = require('../models/user.js');
 const { logEvent } = require('../utils/logger.js');
+const { notifyUser } = require('../utils/websocket.js');
 
 // Read and clean the book fields from the request body
 const readBookBody = (body) => ({
@@ -143,7 +144,11 @@ const sendResult = (req, res, result, successMessage, event) => {
     return res.status(result.status).json({ message: result.message });
   }
 
-  logEvent(event, { adminId: req.user.id, requestId: Number(req.params.id) });
+  const requestId = Number(req.params.id);
+
+  logEvent(event, { adminId: req.user.id, requestId });
+  notifyUser(result.userId, { event, requestId, bookId: result.bookId });
+
   return res.status(200).json({ message: successMessage });
 };
 

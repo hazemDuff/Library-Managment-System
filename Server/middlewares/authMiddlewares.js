@@ -1,4 +1,5 @@
 const { findValidSession } = require('../models/session.js');
+const { logEvent } = require('../utils/logger.js');
 
 const verifyUser = async (req, res, next) => {
   const sessionId = req.cookies.sid;
@@ -13,12 +14,14 @@ const verifyUser = async (req, res, next) => {
     const user = await findValidSession(sessionId);
 
     if (!user) {
+      logEvent('SESSION_INVALID', { ip: req.ip, path: req.originalUrl });
       return res.status(401).json({
         message: 'Session expired or invalid: please log in again.'
       });
     }
 
     if (user.is_blocked) {
+      logEvent('BLOCKED_USER_REQUEST', { userId: user.id, path: req.originalUrl });
       return res.status(403).json({
         message: 'This account is blocked.'
       });
@@ -42,6 +45,7 @@ const verifyUser = async (req, res, next) => {
 const verifyAdmin = (req, res, next) => {
   verifyUser(req, res, () => {
     if (req.user.role !== 'admin') {
+      logEvent('ADMIN_ACCESS_DENIED', { userId: req.user.id, path: req.originalUrl, ip: req.ip });
       return res.status(403).json({
         message: 'Access denied: admin only'
       });

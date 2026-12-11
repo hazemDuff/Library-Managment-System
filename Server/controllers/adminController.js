@@ -2,6 +2,7 @@ const { getBookById, createBook, updateBook, deleteBook } = require('../models/b
 const { cleanText, validateBook } = require('../utils/validators.js');
 const { listRequests, listOverdue, approveRequest, rejectRequest, returnRequest } = require('../services/borrowService.js');
 const { getAllUsers, findUserById, setUserBlocked } = require('../models/user.js');
+const { logEvent } = require('../utils/logger.js');
 
 // Read and clean the book fields from the request body
 const readBookBody = (body) => ({
@@ -28,6 +29,7 @@ const addBook = async (req, res) => {
       book.title, book.author, book.category, book.description, book.totalCopies
     );
 
+    logEvent('BOOK_ADDED', { adminId: req.user.id, bookId: id });
     return res.status(201).json({
       message: 'Book added successfully',
       bookId: id
@@ -81,6 +83,7 @@ const editBook = async (req, res) => {
       book.totalCopies, book.totalCopies - onLoan
     );
 
+    logEvent('BOOK_UPDATED', { adminId: req.user.id, bookId: id });
     return res.status(200).json({
       message: 'Book updated successfully'
     });
@@ -109,6 +112,7 @@ const removeBook = async (req, res) => {
       });
     }
 
+    logEvent('BOOK_DELETED', { adminId: req.user.id, bookId: id }); 
     return res.status(200).json({
       message: 'Book deleted successfully'
     });
@@ -134,11 +138,12 @@ const readId = (value) => {
 };
 
 // Send the service's answer: its error, or our success message
-const sendResult = (res, result, successMessage) => {
+const sendResult = (req, res, result, successMessage, event) => {
   if (!result.ok) {
     return res.status(result.status).json({ message: result.message });
   }
 
+  logEvent(event, { adminId: req.user.id, requestId: Number(req.params.id) });
   return res.status(200).json({ message: successMessage });
 };
 
@@ -189,7 +194,7 @@ const approveBorrowRequest = async (req, res) => {
 
   try {
     const result = await approveRequest(id, req.user.id);
-    return sendResult(res, result, 'Request approved');
+    return sendResult(req, res, result, 'Request approved', 'REQUEST_APPROVED');
   } catch (error) {
     return res.status(500).json({ message: 'Could not approve the request' });
   }
@@ -204,7 +209,7 @@ const rejectBorrowRequest = async (req, res) => {
 
   try {
     const result = await rejectRequest(id, req.user.id);
-    return sendResult(res, result, 'Request rejected');
+    return sendResult(req, res, result, 'Request rejected', 'REQUEST_REJECTED');
   } catch (error) {
     return res.status(500).json({ message: 'Could not reject the request' });
   }
@@ -219,7 +224,7 @@ const returnBorrowRequest = async (req, res) => {
 
   try {
     const result = await returnRequest(id);
-    return sendResult(res, result, 'Return recorded');
+    return sendResult(req, res, result, 'Return recorded', 'REQUEST_RETURNED');
   } catch (error) {
     return res.status(500).json({ message: 'Could not record the return' });
   }
@@ -260,6 +265,8 @@ const changeBlockStatus = async (req, res, blocked) => {
     }
 
     await setUserBlocked(id, blocked);
+    
+    logEvent(blocked ? 'USER_BLOCKED' : 'USER_UNBLOCKED', { adminId: req.user.id, userId: id });
 
     return res.status(200).json({
       message: blocked ? 'User blocked' : 'User unblocked'

@@ -9,6 +9,7 @@ const {
 } = require('../utils/validators.js');
 const crypto = require('crypto');
 const { createSession, deleteSession } = require('../models/session.js');
+const { logEvent } = require('../utils/logger.js');
 
 
 const SESSION_MAX_AGE = 2 * 60 * 60 * 1000; // 2 hours in milliseconds
@@ -43,6 +44,7 @@ const registerUser = async (req, res) => {
   try {
     const passwordHash = await bcrypt.hash(password, 12);
     const id = await createUser(fullName, email, passwordHash);
+    logEvent('USER_REGISTERED', { userId: id, email, ip: req.ip });
 
     return res.status(201).json({
       message: 'User registered successfully',
@@ -76,6 +78,7 @@ const loginUser = async (req, res) => {
     const user = await findUserByEmail(email);
 
     if (!user) {
+      logEvent('LOGIN_FAILED', { email, ip: req.ip, reason: 'unknown email' });
       return res.status(401).json({
         message: 'Invalid email or password.'
       });
@@ -84,12 +87,14 @@ const loginUser = async (req, res) => {
     const isMatch = await bcrypt.compare(password, user.password_hash);
 
     if (!isMatch) {
+      logEvent('LOGIN_FAILED', { email, ip: req.ip, reason: 'wrong password' });
       return res.status(401).json({
         message: 'Invalid email or password.'
       });
     }
 
     if (user.is_blocked) {
+      logEvent('LOGIN_BLOCKED_USER', { userId: user.id, ip: req.ip });
       return res.status(403).json({
         message: 'This account is blocked.'
       });
@@ -99,6 +104,7 @@ const loginUser = async (req, res) => {
 
     await createSession(user.id, sessionId, expiresAt);
 
+    logEvent('LOGIN_SUCCESS', { userId: user.id, ip: req.ip });
     res.cookie('sid', sessionId, cookieOptions);
 
     return res.status(200).json({
@@ -124,6 +130,7 @@ const logoutUser = async (req, res) => {
   try {
     if (typeof sessionId === 'string' && sessionId !== '') {
       await deleteSession(sessionId);
+      logEvent('LOGOUT', { ip: req.ip });
     }
 
     res.clearCookie('sid', {

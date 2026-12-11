@@ -3,6 +3,7 @@ const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const dotenv = require('dotenv');
+const { logEvent } = require('./utils/logger.js');
 dotenv.config();
 
 const bookRouter = require('./routes/bookRoutes.js');
@@ -13,18 +14,24 @@ const adminRouter = require('./routes/adminRoutes.js');
 
 const app = express();
 
+// Replies 429 and logs who was blocked by the rate limiter
+const rateLimitHandler = (message) => (req, res, next, options) => {
+  logEvent('RATE_LIMITED', { ip: req.ip, path: req.originalUrl });
+  res.status(options.statusCode).json({ status: 'fail', message });
+};
+
 // Each IP can make 100 requests every 15 minutes
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
-  message: { status: 'fail', message: 'Too many requests, please try again later.' },
+  handler: rateLimitHandler('Too many requests, please try again later.'),
 });
 
 // Stricter limit for register and login: stops password guessing
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
-  message: { status: 'fail', message: 'Too many attempts, please try again later.' },
+  handler: rateLimitHandler('Too many attempts, please try again later.'),
 });
 
 app.use(express.json());

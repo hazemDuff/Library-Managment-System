@@ -24,7 +24,6 @@ async function startServer() {
       console.log(`Server is running at http://${HOST}:${PORT}`);
     });
 
-    attachWebSocket(server);
   } catch (error) {
     console.error('Error starting the server:', error);
     await db.end();

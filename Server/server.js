@@ -7,7 +7,6 @@ const {
   createSessionTable,
 } = require('./db.js');
 const dotenv = require('dotenv');
-const { attachWebSocket } = require('./utils/websocket.js');
 dotenv.config();
 
 const PORT = process.env.PORT || 3000;
